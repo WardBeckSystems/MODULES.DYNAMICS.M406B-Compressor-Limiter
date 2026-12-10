@@ -1,4 +1,4 @@
-// Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
+// Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 //! The M406B front panel after the 1969 data sheet photograph: THRESHOLD at the top, COMPRESSION with VU / GR
 //! atop it, RECOVERY with DE-ESS atop it, the INSERT key and its lamp at the foot (176 units across × 620 down,
 //! as the M402B). The concentric pairs share a shaft (user, 2026-12-07), drawn after the 400-series style guide:
