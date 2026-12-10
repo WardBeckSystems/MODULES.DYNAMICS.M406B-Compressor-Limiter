@@ -1,6 +1,6 @@
 # M406B Compressor/Limiter — plugin manual
 
-The Ward-Beck M406B (1969|2, from its manual) is a unity-gain console compressor/limiter with stepped switches: a
+The Ward-Beck M406B (1968|1) is a unity-gain console compressor/limiter with stepped switches: a
 threshold, four compression slopes and a limit position, a recovery time, and a de-esser that lifts the high
 frequencies into the control circuit. Its INSERT key switches the control circuit, not the amplifier. This plugin is
 that module as a VST3 / CLAP plugin and a standalone program, drawn as its front panel. The same DSP runs as an

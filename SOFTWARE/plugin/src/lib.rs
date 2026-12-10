@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio
-//! Ward-Beck M406B Compressor/Limiter (1969|2).
+//! Ward-Beck M406B Compressor/Limiter (1968|1).
 //!
 //! `dsp` is the signal path on its own (used by the Ward-Beck Audio Tap and, as WebAssembly, the XTM's
 //! COMPRESSOR rack). With the default feature `vst` this crate is also a full VST3 / CLAP plugin whose editor is
