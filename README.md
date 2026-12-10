@@ -2,6 +2,8 @@
 
 Ward-Beck Systems M406B, 1968|1. Wiki page: [M406B on WBSps.ca](https://wardbecksystems.github.io/WBSps.ca/WBSps.ca/Github.WardBeckSystems/MODULES.DYNAMICS.M406B-Compressor-Limiter/)
 
+**Plugin (VST3 / CLAP / standalone):** [manual](SOFTWARE/plugin/MANUAL.md), with the panel and every control explained · [download and build](SOFTWARE/plugin/README.md)
+
 | Folder | What is in it | Files |
 |---|---|---|
 | [SCHEMATICS/](SCHEMATICS/) | electrical drawings: schematics, functional diagrams, component layouts, wiring | 14 |
