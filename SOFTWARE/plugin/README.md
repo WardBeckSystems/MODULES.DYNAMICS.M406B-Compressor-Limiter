@@ -1,5 +1,7 @@
 # M406B Compressor/Limiter: plugin
 
+Manual: [MANUAL.md](MANUAL.md) — the panel, every control, signal flow.
+
 The 1969 M406B as a VST3 / CLAP plugin (and standalone), and its DSP alone for the Ward-Beck Audio Tap and the XTM's
 COMPRESSOR rack (WebAssembly, through Ward-Beck-Plugin-Core `wbs-inserts`).
 
