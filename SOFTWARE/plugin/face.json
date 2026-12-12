@@ -1,0 +1,266 @@
+{
+ "id": "M406B",
+ "model": "M406B",
+ "brand": "WBS",
+ "label": "Comp / De-ess",
+ "source": "XTM.WBSps.ca/Compressor.WBSps.ca/web/M406B.ts",
+ "panel": {
+  "w": 40.7,
+  "top": 172,
+  "bottom": 18,
+  "items": [
+   {
+    "kind": "text",
+    "at": [
+     20.35,
+     165
+    ],
+    "s": "THRESHOLD",
+    "size": 2.6
+   },
+   {
+    "kind": "knob",
+    "key": "threshold",
+    "label": "THRESHOLD dBm",
+    "at": [
+     20.35,
+     146
+    ],
+    "d": 15,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "ticks": 11,
+    "scale": [
+     [
+      0,
+      "+8"
+     ],
+     [
+      1,
+      "6"
+     ],
+     [
+      2,
+      "4"
+     ],
+     [
+      3,
+      "2"
+     ],
+     [
+      4,
+      "0"
+     ],
+     [
+      5,
+      "2"
+     ],
+     [
+      6,
+      "4"
+     ],
+     [
+      7,
+      "6"
+     ],
+     [
+      8,
+      "8"
+     ],
+     [
+      9,
+      "10"
+     ],
+     [
+      10,
+      "−12"
+     ]
+    ]
+   },
+   {
+    "kind": "text",
+    "at": [
+     20.35,
+     126
+    ],
+    "s": "COMPRESSION",
+    "size": 2.6
+   },
+   {
+    "kind": "knob",
+    "key": "slope",
+    "label": "COMPRESSION",
+    "at": [
+     20.35,
+     108
+    ],
+    "d": 15,
+    "min": 0,
+    "max": 4,
+    "step": 1,
+    "ticks": 5,
+    "scale": [
+     [
+      0,
+      "2"
+     ],
+     [
+      1,
+      "3"
+     ],
+     [
+      2,
+      "5"
+     ],
+     [
+      3,
+      "10"
+     ],
+     [
+      4,
+      "L"
+     ]
+    ],
+    "wing": true
+   },
+   {
+    "kind": "text",
+    "at": [
+     20.35,
+     83.75
+    ],
+    "s": "RECOVERY",
+    "size": 2.6
+   },
+   {
+    "kind": "knob",
+    "key": "recovery",
+    "label": "RECOVERY",
+    "at": [
+     20.35,
+     69
+    ],
+    "d": 13,
+    "min": 0,
+    "max": 4,
+    "step": 1,
+    "ticks": 5,
+    "scale": [
+     [
+      0,
+      "1"
+     ],
+     [
+      1,
+      "2"
+     ],
+     [
+      2,
+      "3"
+     ],
+     [
+      3,
+      "4"
+     ],
+     [
+      4,
+      "5"
+     ]
+    ],
+    "wing": true,
+    "arc": [
+     -66,
+     66
+    ],
+    "scaleR": 10.75
+   },
+   {
+    "kind": "knob",
+    "key": "de_ess",
+    "label": "DE-ESS dB",
+    "at": [
+     20.35,
+     69
+    ],
+    "d": 6.8,
+    "min": 0,
+    "max": 4,
+    "step": 1,
+    "ticks": 5,
+    "scale": [
+     [
+      0,
+      "0"
+     ],
+     [
+      1,
+      "2"
+     ],
+     [
+      2,
+      "4"
+     ],
+     [
+      3,
+      "6"
+     ],
+     [
+      4,
+      "8"
+     ]
+    ],
+    "onRing": true,
+    "arc": [
+     114,
+     246
+    ],
+    "scaleR": 10.75
+   },
+   {
+    "kind": "text",
+    "at": [
+     20.35,
+     54.25
+    ],
+    "s": "DE-ESS",
+    "size": 2.6
+   },
+   {
+    "kind": "led",
+    "label": "INSERT",
+    "at": [
+     29,
+     34
+    ],
+    "colour": "red",
+    "meter": "lamp",
+    "when": [
+     "insert"
+    ]
+   },
+   {
+    "kind": "wire",
+    "from": [
+     13,
+     34
+    ],
+    "to": [
+     29,
+     34
+    ]
+   },
+   {
+    "kind": "push",
+    "key": "insert",
+    "label": "INSERT",
+    "at": [
+     13,
+     34
+    ],
+    "d": 10,
+    "colour": "white"
+   }
+  ]
+ }
+}
