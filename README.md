@@ -18,6 +18,8 @@ Ward-Beck Systems M406B, 1968|1. Wiki page: [M406B on WBSps.ca](https://wardbeck
 
 **On the WBSps forum (2006|39 - 2014|47):** [7 topics](FORUM.md): what owners and technicians said about it.
 
+**Rumblings from the factory:** [11 answers](RUMBLINGS.md) from the Beck family: how it was made, bought and looked after.
+
 ## Specifications
 
 From the technical data sheet: [1969 - M406B - P4.jpg](MANUALS/1969%20-%20M406B%20-%20P4.jpg) page 1 (read by OCR; check against the page). As data: [`Specifications.json`](Specifications.json).
