@@ -1,8 +1,9 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 //! Ward-Beck M406B Compressor/Limiter (1968|1).
 //!
-//! `dsp` is the signal path on its own (used by the Ward-Beck Audio Tap and, as WebAssembly, the XTM's
-//! COMPRESSOR rack). With the default feature `vst` this crate is also a full VST3 / CLAP plugin whose editor is
+//! `dsp` is the signal path on its own (used by the Ward-Beck Audio Tap and, as WebAssembly, the XTM (Ward-Beck XTM console)
+//! COMPRESSOR rack). With the default feature `vst` this crate is also a full VST3 (Virtual Studio Technology 3) /
+//! CLAP (CLever Audio Plug-in) plugin whose editor is
 //! the M406B front panel.
 
 pub mod dsp;
@@ -22,23 +23,23 @@ mod plugin {
     /// Meter readings handed from the audio thread to the panel.
     #[derive(Default)]
     pub struct Telemetry {
-        pub gr: AtomicU32,
-        pub out_db: AtomicU32,
+        pub gain_reduction: AtomicU32,
+        pub out_decibels: AtomicU32,
         pub lamp: AtomicBool,
     }
 
     impl Telemetry {
-        pub fn get(a: &AtomicU32) -> f32 {
-            f32::from_bits(a.load(Ordering::Relaxed))
+        pub fn get(reading: &AtomicU32) -> f32 {
+            f32::from_bits(reading.load(Ordering::Relaxed))
         }
     }
 
-    fn switch(name: &str, v: usize, max: i32, say: Arc<dyn Fn(i32) -> String + Send + Sync>) -> IntParam {
-        IntParam::new(name, v as i32, IntRange::Linear { min: 0, max }).with_value_to_string(say)
+    fn switch(name: &str, position: usize, maximum: i32, say: Arc<dyn Fn(i32) -> String + Send + Sync>) -> IntParam {
+        IntParam::new(name, position as i32, IntRange::Linear { min: 0, max: maximum }).with_value_to_string(say)
     }
 
     #[derive(Params)]
-    pub struct Params406B {
+    pub struct M406BParameters {
         #[persist = "editor-state"]
         pub editor_state: Arc<wbs_panel::nih_plug_egui::EguiState>,
         #[id = "ins"]
@@ -52,25 +53,25 @@ mod plugin {
         #[id = "rec"]
         pub recovery: IntParam,
         #[id = "dess"]
-        pub de_ess: IntParam,
+        pub sibilance_reduction: IntParam,
     }
 
-    impl Default for Params406B {
+    impl Default for M406BParameters {
         fn default() -> Self {
-            let d = Settings::default();
-            Params406B {
+            let defaults = Settings::default();
+            M406BParameters {
                 editor_state: crate::editor::default_state(),
-                insert: BoolParam::new("INSERT", d.insert),
-                threshold: switch("THRESHOLD", d.threshold, 10, Arc::new(|i| format!("{:+} dBm", THRESHOLD_DBM[i.clamp(0, 10) as usize]))),
-                slope: switch("COMPRESSION", d.slope, 4, Arc::new(|i| if i >= 4 { "L".into() } else { format!("{}:1", SLOPES[i.max(0) as usize]) })),
-                meter_vu: BoolParam::new("VU / GR", d.meter_vu).with_value_to_string(Arc::new(|v| if v { "VU".into() } else { "GR".into() })),
-                recovery: switch("RECOVERY", d.recovery, 4, Arc::new(|i| format!("{} s", RECOVERY_S[i.clamp(0, 4) as usize]))),
-                de_ess: switch("DE-ESS", d.de_ess, 4, Arc::new(|i| format!("{} dB", DE_ESS_DB[i.clamp(0, 4) as usize]))),
+                insert: BoolParam::new("INSERT", defaults.insert),
+                threshold: switch("THRESHOLD", defaults.threshold, 10, Arc::new(|position| format!("{:+} dBm", THRESHOLD_DBM[position.clamp(0, 10) as usize]))),
+                slope: switch("COMPRESSION", defaults.slope, 4, Arc::new(|position| if position >= 4 { "L".into() } else { format!("{}:1", SLOPES[position.max(0) as usize]) })),
+                meter_vu: BoolParam::new("VU / GR", defaults.meter_vu).with_value_to_string(Arc::new(|shows_output| if shows_output { "VU".into() } else { "GR".into() })),
+                recovery: switch("RECOVERY", defaults.recovery, 4, Arc::new(|position| format!("{} s", RECOVERY_S[position.clamp(0, 4) as usize]))),
+                sibilance_reduction: switch("DE-ESS", defaults.de_ess, 4, Arc::new(|position| format!("{} dB", DE_ESS_DB[position.clamp(0, 4) as usize]))),
             }
         }
     }
 
-    impl Params406B {
+    impl M406BParameters {
         pub fn settings(&self) -> Settings {
             Settings {
                 insert: self.insert.value(),
@@ -78,27 +79,36 @@ mod plugin {
                 slope: self.slope.value() as usize,
                 meter_vu: self.meter_vu.value(),
                 recovery: self.recovery.value() as usize,
-                de_ess: self.de_ess.value() as usize,
+                de_ess: self.sibilance_reduction.value() as usize,
             }
         }
 
-        /// The same settings from plain parameter values looked up by parameter id (bool 0 / 1, int as its index):
-        /// how a host outside nih-plug (the Pro Tools build) drives the DSP.
-        pub fn settings_from(v: &dyn Fn(&str) -> f32) -> Settings {
-            let i = |id: &str| v(id).round().max(0.0) as usize;
-            Settings { insert: v("ins") > 0.5, threshold: i("thld"), slope: i("slope"), meter_vu: v("grvu") > 0.5, recovery: i("rec"), de_ess: i("dess") }
+        /// The same settings from plain parameter values looked up by parameter id (boolean 0 / 1, integer as its index):
+        /// how a host outside nih-plug (the Pro Tools build) drives the DSP (Digital Signal Processing).
+        pub fn settings_from(value_of: &dyn Fn(&str) -> f32) -> Settings {
+            let position_of = |id: &str| value_of(id).round().max(0.0) as usize;
+            Settings {
+                insert: value_of("ins") > 0.5,
+                threshold: position_of("thld"),
+                slope: position_of("slope"),
+                meter_vu: value_of("grvu") > 0.5,
+                recovery: position_of("rec"),
+                de_ess: position_of("dess"),
+            }
         }
     }
 
     pub struct Plugin {
-        params: Arc<Params406B>,
+        params: Arc<M406BParameters>,
         dsp: M406B,
         telemetry: Arc<Telemetry>,
+        /// The check-in with the Audio Tap on this computer (None until the host first initialises the plug-in).
+        check_in: Option<wbs_panel::CheckIn>,
     }
 
     impl Default for Plugin {
         fn default() -> Self {
-            Plugin { params: Arc::new(Params406B::default()), dsp: M406B::new(48000.0), telemetry: Arc::new(Telemetry::default()) }
+            Plugin { params: Arc::new(M406BParameters::default()), dsp: M406B::new(48000.0), telemetry: Arc::new(Telemetry::default()), check_in: None }
         }
     }
 
@@ -118,23 +128,28 @@ mod plugin {
         fn params(&self) -> Arc<dyn Params> {
             self.params.clone()
         }
-        fn editor(&mut self, _e: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
+        fn editor(&mut self, _executor: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
             crate::editor::create(self.params.clone(), self.telemetry.clone())
         }
-        fn initialize(&mut self, _l: &AudioIOLayout, c: &BufferConfig, _x: &mut impl InitContext<Self>) -> bool {
-            self.dsp.set_sample_rate(c.sample_rate);
+        fn initialize(&mut self, _layout: &AudioIOLayout, configuration: &BufferConfig, context: &mut impl InitContext<Self>) -> bool {
+            // once for each instance: a plug-in running in a DAW (Digital Audio Workstation) checks in with the local
+            // Audio Tap, so that the Tap can list it (the posts run on their own thread, never the audio thread)
+            if self.check_in.is_none() {
+                self.check_in = Some(wbs_panel::CheckIn::start("M406B", "Compressor/Limiter", wbs_panel::format_of(context.plugin_api()), Self::VERSION));
+            }
+            self.dsp.set_sample_rate(configuration.sample_rate);
             true
         }
         fn reset(&mut self) {
             self.dsp.reset();
         }
-        fn process(&mut self, buffer: &mut Buffer, _a: &mut AuxiliaryBuffers, _c: &mut impl ProcessContext<Self>) -> ProcessStatus {
+        fn process(&mut self, buffer: &mut Buffer, _auxiliary: &mut AuxiliaryBuffers, _context: &mut impl ProcessContext<Self>) -> ProcessStatus {
             self.dsp.set(self.params.settings());
             self.dsp.process(buffer.as_slice());
-            let m = self.dsp.meters;
-            self.telemetry.gr.store(m.gr_db.to_bits(), Ordering::Relaxed);
-            self.telemetry.out_db.store(m.out_dbfs.to_bits(), Ordering::Relaxed);
-            self.telemetry.lamp.store(m.lamp, Ordering::Relaxed);
+            let meters = self.dsp.meters;
+            self.telemetry.gain_reduction.store(meters.gr_db.to_bits(), Ordering::Relaxed);
+            self.telemetry.out_decibels.store(meters.out_dbfs.to_bits(), Ordering::Relaxed);
+            self.telemetry.lamp.store(meters.lamp, Ordering::Relaxed);
             ProcessStatus::Normal
         }
     }
@@ -159,13 +174,13 @@ mod plugin {
 
         #[test]
         fn settings_from_matches_settings() {
-            let p = Params406B::default();
-            let map = p.param_map();
-            let v = |id: &str| {
-                let (_, ptr, _) = map.iter().find(|(i, _, _)| i == id).expect(id);
-                unsafe { ptr.unmodulated_plain_value() }
+            let parameters = M406BParameters::default();
+            let map = parameters.param_map();
+            let value_of = |id: &str| {
+                let (_, pointer, _) = map.iter().find(|(found, _, _)| found == id).expect(id);
+                unsafe { pointer.unmodulated_plain_value() }
             };
-            assert_eq!(Params406B::settings_from(&v), p.settings());
+            assert_eq!(M406BParameters::settings_from(&value_of), parameters.settings());
         }
     }
 
