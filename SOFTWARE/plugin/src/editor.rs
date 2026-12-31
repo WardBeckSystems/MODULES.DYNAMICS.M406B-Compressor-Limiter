@@ -26,12 +26,12 @@ impl Wiring for Wired<'_> {
     fn bind(&self, key: &str) -> Option<Bind> {
         let parameters = self.parameters;
         Some(match key {
-            "insert" => Bind::param(&parameters.insert),
-            "threshold" => Bind::param(&parameters.threshold),
-            "slope" => Bind::param(&parameters.slope),
-            "recovery" => Bind::param(&parameters.recovery),
-            "de_ess" => Bind::param(&parameters.sibilance_reduction),
-            "meter_vu" => Bind::param(&parameters.meter_vu),
+            "insert" => Bind::parameter(&parameters.insert),
+            "threshold" => Bind::parameter(&parameters.threshold),
+            "slope" => Bind::parameter(&parameters.slope),
+            "recovery" => Bind::parameter(&parameters.recovery),
+            "de_ess" => Bind::parameter(&parameters.sibilance_reduction),
+            "meter_vu" => Bind::parameter(&parameters.meter_vu),
             _ => return None,
         })
     }
