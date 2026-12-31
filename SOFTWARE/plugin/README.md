@@ -1,6 +1,6 @@
 # M406B Compressor/Limiter: plugin
 
-Manual: [MANUAL.md](MANUAL.md) — the panel, every control, signal flow.
+Manual: [MANUAL.md](MANUAL.md) — the panel, every control, signal flow. Tests: [TEST.md](TEST.md).
 
 The 1969 M406B as a VST3 / CLAP plugin (and standalone), and its DSP alone for the Ward-Beck Audio Tap and the XTM's
 COMPRESSOR rack (WebAssembly, through Ward-Beck-Plugin-Core `wbs-inserts`).
@@ -14,7 +14,7 @@ COMPRESSOR rack (WebAssembly, through Ward-Beck-Plugin-Core `wbs-inserts`).
 | DE-ESS | 0 … 8 dB more detector gain at 6 kHz |
 | INSERT | the control circuit in (the amplifier stays in, unity gain); the lamp beside it |
 
-    cargo test
+    cargo test --locked --no-default-features    # the signal path, as the release runs it (all tests: TEST.md)
     cargo xtask bundle wbs-m406b --release
     cargo run --release --features standalone --bin wbs-m406b-standalone
 
